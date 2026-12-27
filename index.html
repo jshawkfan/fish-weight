@@ -22,7 +22,7 @@ li{margin:4px 0}
 </style>
 </head>
 <body>
-<nav><button id="tw" aria-pressed="true">Weight</button><button id="tr" aria-pressed="false">Catfish rigs</button></nav>
+<nav><button id="tw" aria-pressed="true">Weight</button><button id="tr" aria-pressed="false">Rigs</button></nav>
 <section id="weight">
 <h1>Fish Weight</h1>
 <label>Species<select id="sp"></select></label>
@@ -46,8 +46,9 @@ li{margin:4px 0}
 
 </section>
 <section id="rigs" hidden>
-<h1>Catfish Rigs</h1>
-<label>Target<select id="cf"><option value="">All catfish</option><option>Channel</option><option>Blue</option><option>Flathead</option></select></label>
+<h1>Rigs</h1>
+<label>Fish group<select id="gr"><option>Catfish</option><option>Bass</option><option>Panfish</option></select></label>
+<label>Target<select id="cf"></select></label>
 <div id="list"></div>
 <p><small>Sizes are typical starting points; adjust for fish size, bait and current. Check your state's limits on hooks and lines.</small></p>
 </section>
@@ -123,31 +124,84 @@ const bead = (x,y) => `<circle cx="${x}" cy="${y}" r="4" fill="currentColor"/>`;
 const bank = (x,y) => `<path d="M${x} ${y}l9 22a9 9 0 1 1-18 0z" fill="currentColor"/>`;
 const float = (x,y,l) => `<ellipse cx="${x}" cy="${y}" rx="${l?18:9}" ry="${l?8:20}"/>`;
 
+const bullet = (x,y) => `<path d="M${x-8} ${y-12}L${x+14} ${y+8}L${x-4} ${y+12}z" fill="currentColor"/>`;
+const shot = (x,y) => `<circle cx="${x}" cy="${y}" r="7" fill="currentColor"/>`;
+const worm = (x,y) => `<path d="M${x} ${y}q10 30 30 25t35 25" stroke-width="7" opacity=".4"/>`;
+
 const RIGS = [
- {name:"Slip sinker (Carolina)", fish:["Channel","Blue","Flathead"],
+ {group:"Catfish",name:"Slip sinker (Carolina)", fish:["Channel","Blue","Flathead"],
   use:"General bottom fishing. The fish can take line without dragging the weight.",
   parts:["Egg or no-roll sinker, 1-4 oz","Plastic or glass bead","Barrel swivel, size 1/0-3/0","Leader, 30-50 lb, 12-30 in","Circle hook, 3/0-8/0"],
   svg:P("M10 20L60 90H190L285 120")+egg(80,90)+bead(100,90)+swivel(155,90)+hook(285,120)
      +T(55,72,"sinker")+T(92,112,"bead")+T(135,72,"swivel")+T(195,88,"leader")+T(270,160,"hook")},
- {name:"Santee Cooper (float leader)", fish:["Channel","Blue"],
+ {group:"Catfish",name:"Santee Cooper (float leader)", fish:["Channel","Blue"],
   use:"Drifting or bottom fishing. A small float lifts the bait above snags.",
   parts:["Sinker, 1-4 oz","Bead","Barrel swivel, size 1/0-3/0","Leader, 30-50 lb, 18-36 in","Peg float, about 2-3 in","Circle hook, 4/0-8/0"],
   svg:P("M10 20L50 140H140Q210 140 285 90")+egg(70,140)+bead(90,140)+swivel(120,140)+float(245,113,true)+hook(285,90)
      +T(50,165,"sinker")+T(105,122,"swivel")+T(220,140,"float")+T(270,75,"hook")},
- {name:"Three-way", fish:["Blue","Flathead","Channel"],
+ {group:"Catfish",name:"Three-way", fish:["Blue","Flathead","Channel"],
   use:"Current, tailwaters and drifting. Holds the bait just off the bottom.",
   parts:["Three-way swivel","Dropper line, lighter than main line, 8-18 in","Bank sinker, 2-8 oz","Leader, 40-60 lb, 18-36 in","Circle hook, 5/0-8/0"],
   svg:P("M10 20L120 80L285 100M120 80V150")+'<circle cx="120" cy="80" r="7"/>'+bank(120,150)+hook(285,100)
      +T(132,70,"3-way swivel")+T(128,125,"dropper")+T(135,175,"sinker")+T(200,108,"leader")+T(270,140,"hook")},
- {name:"Slip float", fish:["Channel","Flathead"],
+ {group:"Catfish",name:"Slip float", fish:["Channel","Flathead"],
   use:"Suspends bait over brush and structure, or drifts it with the wind.",
   parts:["Bobber stop","Bead","Slip float","Egg sinker or split shot, enough to stand the float","Barrel swivel","Leader, 20-40 lb, 12-24 in","Circle hook, 2/0-6/0"],
   svg:P("M10 30H150V178L200 188")+P("M70 22v16")+bead(95,30)+float(150,55)+egg(150,105)+swivel(150,135)+hook(200,188).replace(/h14a9 9 0 0 1 0 18h-7l4-5/,"h10a6 6 0 0 1 0 11h-5l3-4")
-     +T(50,18,"stop")+T(85,50,"bead")+T(168,58,"float")+T(170,108,"sinker")+T(164,138,"swivel")+T(222,190,"hook")}
+     +T(50,18,"stop")+T(85,50,"bead")+T(168,58,"float")+T(170,108,"sinker")+T(164,138,"swivel")+T(222,190,"hook")},
+
+ {group:"Bass",name:"Texas", fish:["Largemouth","Smallmouth"],
+  use:"Weeds, brush and wood. The buried hook point resists snags.",
+  parts:["Bullet sinker, 1/8-1/2 oz","Sinker stop (optional)","Offset worm hook, 2/0-5/0","Soft plastic worm or creature bait","Line, 12-20 lb fluorocarbon or 30-50 lb braid"],
+  svg:P("M10 30L150 110")+bullet(150,110)+P("M150 110L166 120")+worm(164,134)+hook(166,120)+T(140,95,"sinker")+T(196,115,"hook")+T(215,175,"soft bait")},
+ {group:"Bass",name:"Carolina", fish:["Largemouth","Smallmouth"],
+  use:"Covering deeper flats and points. The bait trails behind the dragging weight.",
+  parts:["Egg or bullet sinker, 1/2-1 oz","Bead","Barrel swivel","Leader, 10-20 lb, 18-36 in","Offset hook, 2/0-4/0","Soft plastic bait"],
+  svg:P("M10 20L60 90H190L240 120")+egg(80,90)+bead(100,90)+swivel(155,90)+worm(238,120)+hook(240,120)
+     +T(55,72,"sinker")+T(92,112,"bead")+T(135,72,"swivel")+T(195,88,"leader")+T(250,108,"hook")+T(218,180,"soft bait")},
+ {group:"Bass",name:"Drop shot", fish:["Largemouth","Smallmouth"],
+  use:"Deep or clear water and fish that are slow to bite. Holds the bait off the bottom.",
+  parts:["Drop shot hook, size 2-1/0","Drop shot sinker, 1/8-3/8 oz","Line or leader, 6-10 lb fluorocarbon","Small finesse soft bait","Tag line to sinker, 8-18 in"],
+  svg:P("M60 10L120 80V165")+P("M120 80h30")+hook(150,80)+worm(164,96)+bank(120,160)
+     +T(172,75,"hook")+T(208,132,"soft bait")+T(128,135,"tag line")+T(135,185,"sinker")},
+ {group:"Bass",name:"Wacky", fish:["Largemouth","Smallmouth"],
+  use:"Shallow cover and docks. A weightless worm hooked in the middle flutters as it sinks.",
+  parts:["Wacky or octopus hook, size 1-2/0","Stick worm, 4-5 in","O-ring (optional, saves worms)","Line or leader, 8-12 lb fluorocarbon"],
+  svg:P("M60 10L150 100")+hook(150,100)+P("M80 165Q157 70 245 165")+T(180,95,"hook")+T(200,175,"stick worm")},
+ {group:"Bass",name:"Ned", fish:["Smallmouth","Largemouth"],
+  use:"Pressured fish, rock and gravel. A small bait that stands up on the bottom.",
+  parts:["Mushroom jighead, 1/16-1/4 oz","Buoyant stick bait, 2.5-3 in","Line or leader, 6-10 lb fluorocarbon"],
+  svg:P("M30 20L140 150")+'<circle cx="145" cy="160" r="11" fill="currentColor"/>'+P("M152 150Q175 105 215 70")+P("M155 155q30 5 25-25")
+     +T(85,180,"jighead")+T(190,150,"hook")+T(222,68,"stick bait")},
+
+ {group:"Panfish",name:"Fixed bobber", fish:["Bluegill/Sunfish","Crappie","Perch"],
+  use:"Shallow water. Set the depth so the bait hangs just above the fish.",
+  parts:["Small fixed float","1-2 split shot","Long-shank hook, size 6-10","Line, 4-6 lb","Worm piece, cricket or waxworm"],
+  svg:P("M10 30L90 60V160")+float(90,65)+shot(90,125)+hook(90,160)+T(108,68,"float")+T(102,129,"split shot")+T(118,175,"hook")},
+ {group:"Panfish",name:"Slip float", fish:["Crappie","Bluegill/Sunfish","Perch"],
+  use:"Depths greater than you can cast with a fixed float.",
+  parts:["Bobber stop","Bead","Small slip float","Split shot, enough to stand the float","Hook size 4-8, or 1/32-1/16 oz jig","Line, 4-8 lb"],
+  svg:P("M10 30H150V170")+P("M70 22v16")+bead(95,30)+float(150,55)+shot(150,125)+hook(150,170)
+     +T(50,18,"stop")+T(85,50,"bead")+T(168,58,"float")+T(162,129,"split shot")+T(178,185,"hook")},
+ {group:"Panfish",name:"Jig and float", fish:["Crappie","Bluegill/Sunfish","Perch"],
+  use:"Brush and docks, especially for crappie. Twitch the float, then pause.",
+  parts:["Small float","Jighead, 1/32-1/8 oz","Tube or grub, 1-2 in","Line, 4-6 lb"],
+  svg:P("M10 30L90 60V135")+float(90,65)+'<circle cx="90" cy="143" r="8" fill="currentColor"/>'+worm(92,145)+hook(92,143)
+     +T(108,68,"float")+T(30,150,"jighead")+T(145,180,"soft bait")},
+ {group:"Panfish",name:"Spreader (two-hook dropper)", fish:["Perch","Crappie"],
+  use:"Fishing straight down from a boat or dock for schooled fish.",
+  parts:["Bank sinker, 1/4-1 oz","Two dropper loops or pre-tied crappie/perch rig","2 hooks, size 2-6","Line, 6-10 lb","Minnows"],
+  svg:P("M100 10V165")+P("M100 60h55")+hook(155,60)+P("M100 115h55")+hook(155,115)+bank(100,165)
+     +T(182,65,"hook")+T(182,120,"hook")+T(108,92,"dropper loops")+T(115,190,"sinker")}
 ];
+function fillTargets(){
+  const g = $("gr").value;
+  const names = [...new Set(RIGS.filter(r => r.group === g).flatMap(r => r.fish))].sort();
+  $("cf").replaceChildren(new Option("All " + g.toLowerCase(), ""), ...names.map(n => new Option(n)));
+}
 function showRigs(){
   const f = $("cf").value;
-  $("list").innerHTML = RIGS.filter(r => !f || r.fish.includes(f)).map(r =>
+  $("list").innerHTML = RIGS.filter(r => r.group === $("gr").value && (!f || r.fish.includes(f))).map(r =>
     `<div class="card"><h2>${r.name}</h2><p>${r.use}</p><svg viewBox="0 0 320 200" role="img" aria-label="${r.name} diagram">${r.svg}</svg>
      <b>Terminal tackle</b><ul>${r.parts.map(p => `<li>${p}</li>`).join("")}</ul><small>Target: ${r.fish.join(", ")}</small></div>`).join("");
 }
@@ -158,7 +212,8 @@ function tab(rigs){
 $("tw").onclick = () => tab(false);
 $("tr").onclick = () => tab(true);
 $("cf").onchange = showRigs;
-showRigs();
+$("gr").onchange = () => { fillTargets(); showRigs(); };
+fillTargets(); showRigs();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 </script>
 </body>

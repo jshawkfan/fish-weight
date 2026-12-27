@@ -14,9 +14,16 @@ input,select,button,textarea{font:inherit;width:100%;box-sizing:border-box;paddi
 #out{font-size:44px;font-weight:700;margin:16px 0 4px}
 #info{opacity:.7;font-size:14px}
 details{margin-top:24px}
+nav{display:flex;gap:8px}nav button[aria-pressed=true]{font-weight:700;border:2px solid currentColor}
+.card{border:1px solid #8886;border-radius:12px;padding:12px;margin-top:12px}
+svg{width:100%;height:auto;fill:none;stroke:currentColor;stroke-width:2}
+svg text{fill:currentColor;stroke:none;font-size:12px}
+li{margin:4px 0}
 </style>
 </head>
 <body>
+<nav><button id="tw" aria-pressed="true">Weight</button><button id="tr" aria-pressed="false">Catfish rigs</button></nav>
+<section id="weight">
 <h1>Fish Weight</h1>
 <label>Species<select id="sp"></select></label>
 <label>Total length (inches)<input id="len" type="number" inputmode="decimal" step="0.25" min="0"></label>
@@ -37,6 +44,14 @@ details{margin-top:24px}
 <button id="imp">Restore from text above</button>
 </details>
 
+</section>
+<section id="rigs" hidden>
+<h1>Catfish Rigs</h1>
+<label>Target<select id="cf"><option value="">All catfish</option><option>Channel</option><option>Blue</option><option>Flathead</option></select></label>
+<div id="list"></div>
+<p><small>Sizes are typical starting points; adjust for fish size, bait and current. Check your state's limits on hooks and lines.</small></p>
+</section>
+
 <script>
 // W (lb) = a * L^b, L = total length (in). e = log10(a)
 const MI = "Michigan DNR Table 17.1";
@@ -56,6 +71,7 @@ const builtIn = [
   s("Green sunfish",-3.2813,3.1644,MI+" (Illinois data)"),
   s("Longear sunfish",-3.26,3.16,MI+" (Illinois data)"),
   s("Warmouth",-3.27670,3.20625),
+  s("Flathead catfish",-3.60167,3.16495),
   s("Rock bass",-3.17738,3.05438)
 ];
 const $ = id => document.getElementById(id);
@@ -97,6 +113,52 @@ $("imp").onclick = () => {
 };
 $("sp").onchange = $("len").oninput = calc;
 fill(); calc();
+// Rig diagrams: rod line enters at the top left
+const P = d => `<path d="${d}"/>`;
+const T = (x,y,t) => `<text x="${x}" y="${y}">${t}</text>`;
+const hook = (x,y) => P(`M${x} ${y}h14a9 9 0 0 1 0 18h-7l4-5`);
+const swivel = (x,y) => `<circle cx="${x-4}" cy="${y}" r="4"/><circle cx="${x+4}" cy="${y}" r="4"/>`;
+const egg = (x,y) => `<ellipse cx="${x}" cy="${y}" rx="14" ry="8" fill="currentColor"/>`;
+const bead = (x,y) => `<circle cx="${x}" cy="${y}" r="4" fill="currentColor"/>`;
+const bank = (x,y) => `<path d="M${x} ${y}l9 22a9 9 0 1 1-18 0z" fill="currentColor"/>`;
+const float = (x,y,l) => `<ellipse cx="${x}" cy="${y}" rx="${l?18:9}" ry="${l?8:20}"/>`;
+
+const RIGS = [
+ {name:"Slip sinker (Carolina)", fish:["Channel","Blue","Flathead"],
+  use:"General bottom fishing. The fish can take line without dragging the weight.",
+  parts:["Egg or no-roll sinker, 1-4 oz","Plastic or glass bead","Barrel swivel, size 1/0-3/0","Leader, 30-50 lb, 12-30 in","Circle hook, 3/0-8/0"],
+  svg:P("M10 20L60 90H190L285 120")+egg(80,90)+bead(100,90)+swivel(155,90)+hook(285,120)
+     +T(55,72,"sinker")+T(92,112,"bead")+T(135,72,"swivel")+T(195,88,"leader")+T(270,160,"hook")},
+ {name:"Santee Cooper (float leader)", fish:["Channel","Blue"],
+  use:"Drifting or bottom fishing. A small float lifts the bait above snags.",
+  parts:["Sinker, 1-4 oz","Bead","Barrel swivel, size 1/0-3/0","Leader, 30-50 lb, 18-36 in","Peg float, about 2-3 in","Circle hook, 4/0-8/0"],
+  svg:P("M10 20L50 140H140Q210 140 285 90")+egg(70,140)+bead(90,140)+swivel(120,140)+float(245,113,true)+hook(285,90)
+     +T(50,165,"sinker")+T(105,122,"swivel")+T(220,140,"float")+T(270,75,"hook")},
+ {name:"Three-way", fish:["Blue","Flathead","Channel"],
+  use:"Current, tailwaters and drifting. Holds the bait just off the bottom.",
+  parts:["Three-way swivel","Dropper line, lighter than main line, 8-18 in","Bank sinker, 2-8 oz","Leader, 40-60 lb, 18-36 in","Circle hook, 5/0-8/0"],
+  svg:P("M10 20L120 80L285 100M120 80V150")+'<circle cx="120" cy="80" r="7"/>'+bank(120,150)+hook(285,100)
+     +T(132,70,"3-way swivel")+T(128,125,"dropper")+T(135,175,"sinker")+T(200,108,"leader")+T(270,140,"hook")},
+ {name:"Slip float", fish:["Channel","Flathead"],
+  use:"Suspends bait over brush and structure, or drifts it with the wind.",
+  parts:["Bobber stop","Bead","Slip float","Egg sinker or split shot, enough to stand the float","Barrel swivel","Leader, 20-40 lb, 12-24 in","Circle hook, 2/0-6/0"],
+  svg:P("M10 30H150V178L200 188")+P("M70 22v16")+bead(95,30)+float(150,55)+egg(150,105)+swivel(150,135)+hook(200,188).replace(/h14a9 9 0 0 1 0 18h-7l4-5/,"h10a6 6 0 0 1 0 11h-5l3-4")
+     +T(50,18,"stop")+T(85,50,"bead")+T(168,58,"float")+T(170,108,"sinker")+T(164,138,"swivel")+T(222,190,"hook")}
+];
+function showRigs(){
+  const f = $("cf").value;
+  $("list").innerHTML = RIGS.filter(r => !f || r.fish.includes(f)).map(r =>
+    `<div class="card"><h2>${r.name}</h2><p>${r.use}</p><svg viewBox="0 0 320 200" role="img" aria-label="${r.name} diagram">${r.svg}</svg>
+     <b>Terminal tackle</b><ul>${r.parts.map(p => `<li>${p}</li>`).join("")}</ul><small>Target: ${r.fish.join(", ")}</small></div>`).join("");
+}
+function tab(rigs){
+  $("rigs").hidden = !rigs; $("weight").hidden = rigs;
+  $("tr").setAttribute("aria-pressed", rigs); $("tw").setAttribute("aria-pressed", !rigs);
+}
+$("tw").onclick = () => tab(false);
+$("tr").onclick = () => tab(true);
+$("cf").onchange = showRigs;
+showRigs();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 </script>
 </body>

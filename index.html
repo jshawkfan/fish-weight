@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fish Weight">
+<title>Fish Weight</title>
+<style>
+:root{color-scheme:light dark}
+body{font:17px -apple-system,system-ui,sans-serif;margin:0 auto;padding:16px;max-width:480px}
+label{display:block;margin-top:12px}
+input,select,button,textarea{font:inherit;width:100%;box-sizing:border-box;padding:10px;margin-top:4px}
+#out{font-size:44px;font-weight:700;margin:16px 0 4px}
+#info{opacity:.7;font-size:14px}
+details{margin-top:24px}
+</style>
+</head>
+<body>
+<h1>Fish Weight</h1>
+<label>Species<select id="sp"></select></label>
+<label>Total length (inches)<input id="len" type="number" inputmode="decimal" step="0.25" min="0"></label>
+<div id="out">-- lb</div>
+<div id="info"></div>
+
+<details><summary>Add a species</summary>
+<label>Name<input id="n"></label>
+<label>a (leave blank if using K)<input id="a" type="number" step="any"></label>
+<label>b<input id="b" type="number" step="any"></label>
+<label>or divisor K, for W = L&sup3;/K<input id="k" type="number" step="any"></label>
+<button id="add">Save species</button>
+</details>
+
+<details><summary>Back up or restore added species</summary>
+<textarea id="bk" rows="5"></textarea>
+<button id="exp">Show backup text (copy it somewhere safe)</button>
+<button id="imp">Restore from text above</button>
+</details>
+
+<script>
+// W (lb) = a * L^b, L = total length (in). e = log10(a)
+const MI = "Michigan DNR Table 17.1";
+const s = (name,e,b,src=MI,min=0) => ({name, a:10**e, b, src, min});
+const builtIn = [
+  {name:"Catfish (Iowa estimate)", a:1/3300, b:3, src:"Iowa rule of thumb", min:0},
+  s("Channel catfish",-3.8665,3.2764,MI+" (Illinois data)"),
+  s("Blue catfish",-3.950,3.400,"Standard weight, 75th percentile (Muoneke & Pope 1999)",6.3),
+  s("Largemouth bass",-3.43162,3.12735),
+  s("Smallmouth bass",-3.31934,3.02635),
+  s("Bluegill",-3.30288,3.17266),
+  s("Black crappie",-3.43238,3.17980),
+  s("White crappie",-3.7282,3.3835,MI+" (Illinois data)"),
+  s("Yellow perch",-3.53359,3.17285),
+  s("Pumpkinseed",-3.25719,3.21060),
+  s("Redear sunfish",-3.43879,3.33276),
+  s("Green sunfish",-3.2813,3.1644,MI+" (Illinois data)"),
+  s("Longear sunfish",-3.26,3.16,MI+" (Illinois data)"),
+  s("Warmouth",-3.27670,3.20625),
+  s("Rock bass",-3.17738,3.05438)
+];
+const $ = id => document.getElementById(id);
+let custom = [];
+try { custom = JSON.parse(localStorage.getItem("species")) || []; } catch {}
+const all = () => builtIn.concat(custom);
+
+function fill(){
+  $("sp").replaceChildren(...all().map((f,i) => new Option(f.name,i)));
+}
+function calc(){
+  const f = all()[$("sp").value], L = parseFloat($("len").value);
+  const ok = L > 0;
+  $("out").textContent = ok ? (f.a * L**f.b).toFixed(2) + " lb" : "-- lb";
+  $("info").textContent = `a = ${f.a.toExponential(3)}, b = ${f.b}. Source: ${f.src}.` +
+    (ok && L < f.min ? ` Below the ${f.min}" minimum for this equation.` : "");
+}
+const valid = f => f && typeof f.name === "string" && f.name && f.a > 0 && f.b > 0;
+function save(){
+  try { localStorage.setItem("species", JSON.stringify(custom)); }
+  catch { alert("Could not save on this device."); }
+}
+$("add").onclick = () => {
+  const K = parseFloat($("k").value);
+  const f = {name:$("n").value.trim(), src:"User added", min:0,
+             a: K > 0 ? 1/K : parseFloat($("a").value),
+             b: K > 0 ? 3 : parseFloat($("b").value)};
+  if (!valid(f)) return alert("Enter a name and either K, or a and b.");
+  custom.push(f); save(); fill();
+  $("sp").value = all().length - 1; calc();
+};
+$("exp").onclick = () => { $("bk").value = JSON.stringify(custom); $("bk").select(); };
+$("imp").onclick = () => {
+  try {
+    const d = JSON.parse($("bk").value);
+    if (!Array.isArray(d) || !d.every(valid)) throw 0;
+    custom = d; save(); fill(); calc();
+  } catch { alert("That is not a valid backup."); }
+};
+$("sp").onchange = $("len").oninput = calc;
+fill(); calc();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
